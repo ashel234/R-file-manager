@@ -1,0 +1,429 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Files - File Manager</title>
+    <link rel="manifest" href="data:application/json;base64,eyJuYW1lIjoiRmlsZXMgLSBGaWxlIE1hbmFnZXIiLCJzaG9ydF9uYW1lIjoiRmlsZXMiLCJzdGFydF91cmwiOiIvIiwic2NvcGUiOiIvIiwidGhlbWVfY29sb3IiOiIjZmZkYjAwIiwiaWNvbnMiOlt7InNyYyI6ImRhdGE6aW1hZ2Uvc3ZnK3htbDtiYXNlNjQsPHN2ZyB3aWR0aD0iMTkyIiBoZWlnaHQ9IjE5MiIgdmlld0JveD0iMCAwIDE5MiAxOTIiIGZpbGw9Im5vbmUiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyI+PHBhdGggZD0iTTE5MiA5NnYtMTZIMHoiIGZpbGw9IiNGRkRCMDAiLz48L3N2Zz4iLCJzaXplcyI6IjE5MHgxOTIifV19">
+    <style>
+        :root {
+            --primary-color: #1a73e8;
+            --background: #f8f9fa;
+            --surface: #ffffff;
+            --text-primary: #1f1f1f;
+            --text-secondary: #5f6368;
+            --border: #dadce0;
+            --shadow: 0 1px 2px rgba(0,0,0,0.1);
+        }
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            font-family: 'Roboto', sans-serif;
+            background: var(--background);
+            color: var(--text-primary);
+            overflow-x: hidden;
+        }
+        header {
+            background: var(--surface);
+            padding: 16px;
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            position: sticky;
+            top: 0;
+            z-index: 10;
+        }
+        h1 {
+            font-size: 20px;
+            font-weight: 500;
+        }
+        .view-toggle {
+            display: flex;
+            gap: 8px;
+        }
+        .btn {
+            background: none;
+            border: none;
+            padding: 8px;
+            cursor: pointer;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--text-secondary);
+        }
+        .btn.active {
+            background: var(--primary-color);
+            color: white;
+        }
+        .btn svg {
+            width: 24px;
+            height: 24px;
+        }
+        #recents {
+            padding: 16px;
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
+            gap: 16px;
+        }
+        .recent-item {
+            background: var(--surface);
+            border-radius: 8px;
+            padding: 8px;
+            text-align: center;
+            cursor: pointer;
+            box-shadow: var(--shadow);
+            transition: transform 0.2s;
+        }
+        .recent-item:hover {
+            transform: scale(1.05);
+        }
+        .recent-thumbnail {
+            width: 100%;
+            height: 80px;
+            background: #e0e0e0;
+            border-radius: 4px;
+            margin-bottom: 4px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--text-secondary);
+            font-size: 48px;
+        }
+        .recent-name {
+            font-size: 14px;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+        #categories {
+            padding: 16px;
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(80px, 1fr));
+            gap: 16px;
+        }
+        .category {
+            background: var(--surface);
+            border-radius: 8px;
+            padding: 16px;
+            text-align: center;
+            cursor: pointer;
+            box-shadow: var(--shadow);
+            transition: background 0.2s;
+        }
+        .category:hover {
+            background: var(--primary-color);
+            color: white;
+        }
+        .category-icon {
+            font-size: 32px;
+            margin-bottom: 8px;
+        }
+        .category-name {
+            font-size: 12px;
+            font-weight: 500;
+        }
+        #file-list {
+            padding: 16px;
+            flex: 1;
+        }
+        .file-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
+            gap: 16px;
+        }
+        .file-list {
+            display: flex;
+            flex-direction: column;
+            gap: 1px;
+            background: var(--border);
+        }
+        .file-item {
+            background: var(--surface);
+            padding: 16px;
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            cursor: pointer;
+            border-bottom: 1px solid var(--border);
+        }
+        .file-item:last-child {
+            border-bottom: none;
+        }
+        .file-icon {
+            font-size: 24px;
+            color: var(--primary-color);
+            width: 24px;
+            height: 24px;
+        }
+        .file-info {
+            flex: 1;
+            min-width: 0;
+        }
+        .file-name {
+            font-size: 16px;
+            margin-bottom: 4px;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+        .file-details {
+            font-size: 14px;
+            color: var(--text-secondary);
+        }
+        .fab {
+            position: fixed;
+            bottom: 24px;
+            right: 24px;
+            background: var(--primary-color);
+            color: white;
+            border: none;
+            width: 56px;
+            height: 56px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.2);
+            cursor: pointer;
+            z-index: 10;
+        }
+        #path {
+            padding: 0 16px 16px;
+            font-size: 14px;
+            color: var(--text-secondary);
+        }
+        .hidden {
+            display: none;
+        }
+        @media (prefers-color-scheme: dark) {
+            :root {
+                --background: #121212;
+                --surface: #1e1e1e;
+                --text-primary: #e8eaed;
+                --text-secondary: #9aa0a6;
+                --border: #333;
+            }
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <h1>Files</h1>
+        <div class="view-toggle">
+            <button class="btn list-btn active" onclick="toggleView('list')">
+                <svg viewBox="0 0 24 24"><path d="M3 18h18v-2H3v2zm0-5h18v-2H3v2zm0-7v2h18V6H3z"/></svg>
+            </button>
+            <button class="btn grid-btn" onclick="toggleView('grid')">
+                <svg viewBox="0 0 24 24"><path d="M4 8h4V4H4v4zm6 0h4V4h-4v4zm6 0h4V4h-4v4zm-12 6h4v-4H4v4zm6 0h4v-4h-4v4zm6 0h4v-4h-4v4zm-12 6h4v-4H4v4zm6 0h4v-4h-4v4zm6 0h4v-4h-4v4z"/></svg>
+            </button>
+        </div>
+    </header>
+
+    <section id="recents" class="hidden">
+        <h2 style="padding: 0 16px 16px; font-size: 18px; font-weight: 500;">Recents</h2>
+        <div id="recents-list" class="file-grid"></div>
+    </section>
+
+    <section id="categories">
+        <h2 style="padding: 0 16px 16px; font-size: 18px; font-weight: 500;">Categories</h2>
+        <div class="category" data-category="all">
+            <div class="category-icon">📁</div>
+            <div class="category-name">All files</div>
+        </div>
+        <div class="category" data-category="downloads">
+            <div class="category-icon">⬇️</div>
+            <div class="category-name">Downloads</div>
+        </div>
+        <div class="category" data-category="images">
+            <div class="category-icon">🖼️</div>
+            <div class="category-name">Images</div>
+        </div>
+        <div class="category" data-category="videos">
+            <div class="category-icon">🎥</div>
+            <div class="category-name">Videos</div>
+        </div>
+        <div class="category" data-category="audio">
+            <div class="category-icon">🎵</div>
+            <div class="category-name">Audio</div>
+        </div>
+        <div class="category" data-category="documents">
+            <div class="category-icon">📄</div>
+            <div class="category-name">Documents</div>
+        </div>
+    </section>
+
+    <main id="file-list">
+        <div id="path">Browse</div>
+        <div id="files-container"></div>
+    </main>
+
+    <button class="fab" onclick="pickDirectory()">
+        <svg viewBox="0 0 24 24" width="24" height="24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 15l-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8l-9 9z"/></svg>
+    </button>
+
+    <script>
+        let currentDirHandle = null;
+        let currentPath = [];
+        let currentView = 'grid';
+        let currentCategory = 'all';
+        let recentFiles = []; // Mock recents for demo
+
+        // Mock recent files for demo (in real app, track accessed files)
+        recentFiles = [
+            { name: 'photo.jpg', type: 'image', size: '2.5 MB', modified: 'Oct 30, 2025' },
+            { name: 'video.mp4', type: 'video', size: '15 MB', modified: 'Oct 29, 2025' },
+            { name: 'doc.pdf', type: 'document', size: '1.2 MB', modified: 'Oct 28, 2025' }
+        ];
+
+        // Initialize
+        document.addEventListener('DOMContentLoaded', () => {
+            renderRecents();
+            setupCategories();
+        });
+
+        async function pickDirectory() {
+            if ('showDirectoryPicker' in window) {
+                try {
+                    currentDirHandle = await window.showDirectoryPicker();
+                    currentPath = ['root'];
+                    renderFiles(currentDirHandle);
+                } catch (err) {
+                    console.error('Directory picker cancelled or error:', err);
+                }
+            } else {
+                alert('File System Access API not supported. This app works best in Chrome on Android.');
+            }
+        }
+
+        async function renderFiles(dirHandle, path = '') {
+            const filesContainer = document.getElementById('files-container');
+            const pathEl = document.getElementById('path');
+            pathEl.textContent = path || 'Browse';
+            filesContainer.innerHTML = '';
+
+            try {
+                for await (const [name, handle] of dirHandle.entries()) {
+                    const item = document.createElement('div');
+                    item.className = `file-item ${currentView === 'list' ? 'file-list-item' : 'file-grid-item'}`;
+                    item.innerHTML = `
+                        <div class="file-icon">${handle.kind === 'directory' ? '📁' : getIcon(handle.name)}</div>
+                        <div class="file-info">
+                            <div class="file-name">${name}</div>
+                            <div class="file-details">${handle.kind === 'directory' ? 'Folder' : formatSize(await getFileSize(handle))}</div>
+                        </div>
+                    `;
+                    item.onclick = () => handleFileClick(handle, name);
+                    filesContainer.appendChild(item);
+                }
+                applyView();
+            } catch (err) {
+                console.error(err);
+            }
+        }
+
+        async function handleFileClick(handle, name) {
+            if (handle.kind === 'directory') {
+                currentPath.push(name);
+                currentDirHandle = handle;
+                renderFiles(handle, currentPath.join('/'));
+            } else {
+                // Open file: create URL and open in new tab or download
+                const file = await handle.getFile();
+                const url = URL.createObjectURL(file);
+                window.open(url, '_blank');
+                // Add to recents
+                recentFiles.unshift({ name: name, type: getType(name), size: formatSize(file.size), modified: new Date().toLocaleDateString() });
+                if (recentFiles.length > 10) recentFiles.pop();
+                renderRecents();
+            }
+        }
+
+        function renderRecents() {
+            const recentsList = document.getElementById('recents-list');
+            recentsList.innerHTML = '';
+            recentFiles.forEach(file => {
+                const item = document.createElement('div');
+                item.className = 'recent-item';
+                item.innerHTML = `
+                    <div class="recent-thumbnail">${getIcon(file.name)}</div>
+                    <div class="recent-name">${file.name}</div>
+                `;
+                // Mock click
+                item.onclick = () => alert(`Open ${file.name}`);
+                recentsList.appendChild(item);
+            });
+        }
+
+        function setupCategories() {
+            document.querySelectorAll('.category').forEach(cat => {
+                cat.onclick = (e) => {
+                    currentCategory = e.currentTarget.dataset.category;
+                    // In real app, filter files by category
+                    alert(`Filtering by ${currentCategory}`);
+                    // For demo, just log
+                    console.log('Filter:', currentCategory);
+                };
+            });
+        }
+
+        function toggleView(view) {
+            currentView = view;
+            document.querySelector('.list-btn').classList.toggle('active', view === 'list');
+            document.querySelector('.grid-btn').classList.toggle('active', view === 'grid');
+            applyView();
+        }
+
+        function applyView() {
+            const container = document.getElementById('files-container');
+            container.className = currentView === 'grid' ? 'file-grid' : 'file-list';
+            // Adjust item classes if needed
+        }
+
+        async function getFileSize(handle) {
+            if (handle.kind === 'file') {
+                const file = await handle.getFile();
+                return file.size;
+            }
+            return 0;
+        }
+
+        function formatSize(bytes) {
+            if (bytes === 0) return '0 Bytes';
+            const k = 1024;
+            const sizes = ['Bytes', 'KB', 'MB', 'GB'];
+            const i = Math.floor(Math.log(bytes) / Math.log(k));
+            return parseFloat((bytes / Math.pow(k, i)).toFixed(2)) + ' ' + sizes[i];
+        }
+
+        function getIcon(filename) {
+            const ext = filename.split('.').pop().toLowerCase();
+            const icons = {
+                jpg: '🖼️', jpeg: '🖼️', png: '🖼️', gif: '🖼️',
+                mp4: '🎥', avi: '🎥', mov: '🎥',
+                mp3: '🎵', wav: '🎵',
+                pdf: '📄', doc: '📄', txt: '📄'
+            };
+            return icons[ext] || '📎';
+        }
+
+        function getType(filename) {
+            const ext = filename.split('.').pop().toLowerCase();
+            if (['jpg', 'jpeg', 'png', 'gif'].includes(ext)) return 'image';
+            if (['mp4', 'avi', 'mov'].includes(ext)) return 'video';
+            return 'document';
+        }
+
+        // PWA install prompt (basic)
+        let deferredPrompt;
+        window.addEventListener('beforeinstallprompt', (e) => {
+            e.preventDefault();
+            deferredPrompt = e;
+        });
+    </script>
+</body>
+</html>
